@@ -1,142 +1,111 @@
-# Panduan Deployment LAWARGA (Neon + Render + Vercel)
+# Panduan Deployment LAWARGA (Neon + Vercel Backend + Vercel Frontend)
 
-Panduan ini menjelaskan langkah demi langkah untuk men-deploy proyek **LAWARGA** dari komputer lokal hingga live di internet menggunakan layanan gratis:
+Panduan ini menjelaskan langkah demi langkah untuk men-deploy proyek **LAWARGA** menggunakan:
 
-- **Database:** [Neon](https://neon.tech) (PostgreSQL serverless)
-- **Backend API:** [Render](https://render.com) (Node.js 24 + Express 5)
-- **Frontend:** [Vercel](https://vercel.com) (Vite 8 multi-page)
+- **Database:** [Neon](https://neon.tech) (PostgreSQL serverless — sudah terhubung dan tabel `laporan` sudah diinisialisasi)
+- **Backend API:** [Vercel](https://vercel.com) (Project 1 — Express 5 Serverless Function, Root Directory `backend`)
+- **Frontend:** [Vercel](https://vercel.com) (Project 2 — Vite 8 multi-page, Root Directory `frontend`)
 
 ---
 
-## 1. Push Proyek ke GitHub dengan Aman
+## 1. Pastikan Repo GitHub Sudah Terbaru & Aman
 
-Pastikan file rahasia dan hasil build **tidak ikut ter-upload** ke GitHub. File [`.gitignore`](../.gitignore) di root `LAWARGA/` sudah mengecualikan `node_modules/`, `dist/`, `.env`, `.env.local`, `*.log`, dan `*.zip`.
+File [`.gitignore`](../.gitignore) mengecualikan `node_modules/`, `dist/`, `.env`, `.env.local`, `*.log`, `*.zip`, dan `.neon` sehingga rahasia lokal tidak ikut ter-push ke GitHub.
 
-Jalankan dari root folder `LAWARGA/`:
+Cek cepat:
 
 ```powershell
-git init
 git status
 ```
 
-Periksa output `git status`: pastikan **`backend/.env`**, **`node_modules/`**, dan **`frontend/dist/` TIDAK muncul** di daftar file yang akan di-commit.
-
-Jika sudah aman:
-
-```powershell
-git add .
-git commit -m "Siapkan proyek LAWARGA untuk deployment"
-git branch -M main
-git remote add origin https://github.com/USERNAME/NAMA_REPO.git
-git push -u origin main
-```
+Pastikan `backend/.env`, `.env.local`, `node_modules/`, dan `frontend/dist/` tidak pernah ikut di-commit.
 
 ---
 
-## 2. Buat Database PostgreSQL di Neon & Jalankan `db:init`
+## 2. Database PostgreSQL di Neon
 
-1. Login ke [Neon Console](https://console.neon.tech) dan klik **Create project**.
-2. Pilih nama proyek (misalnya `lawarga-db`), versi PostgreSQL terbaru, dan region terdekat (misalnya **Singapore / ap-southeast-1**).
-3. Setelah proyek dibuat, buka **Connect** → salin **Connection string** (`postgresql://...`).
-4. Inisialisasi tabel `laporan` beserta data awal (idempotent, aman dijalankan ulang tanpa menduplikasi data) dari folder `LAWARGA/backend/`:
+Tabel `laporan` dan 2 data awal sudah diinisialisasi pada branch `production` Neon lewat `npm run db:init`.
+
+Jika suatu saat ingin menginisialisasi ulang atau membuat branch Neon baru (idempotent, tidak menduplikasi data):
 
 ```powershell
 Set-Location backend
 $env:DATABASE_URL="PASTE_CONNECTION_STRING_NEON_DI_SINI"
 $env:DATABASE_SSL="true"
 npm run db:init
-```
-
-5. Pastikan muncul output:
-   - `Tabel 'laporan' siap digunakan.`
-   - `Data awal berhasil ditambahkan (2 baris).`
-6. *(Opsional)* Hapus variable sementara dari sesi PowerShell:
-
-```powershell
 Remove-Item Env:DATABASE_URL, Env:DATABASE_SSL
 ```
 
-> Catatan: Jangan menempelkan connection string Neon ke `backend/.env` lokal jika kamu ingin tetap memakai PostgreSQL lokal, dan jangan pernah meng-commit connection string ke GitHub.
+> Jangan menempelkan connection string Neon ke file repo yang di-track Git dan jangan menimpa `backend/.env` lokal jika masih dipakai untuk PostgreSQL lokal.
 
 ---
 
-## 3. Deploy Backend ke Render
+## 3. Deploy Backend (`Express 5`) ke Vercel
 
-Repositori sudah memiliki [`render.yaml`](../render.yaml) sehingga kamu bisa deploy lewat **Blueprint** maupun manual.
+Backend sudah dilengkapi entrypoint serverless [`backend/api/index.js`](../backend/api/index.js) dan konfigurasi rewrite [`backend/vercel.json`](../backend/vercel.json) sehingga `/health` serta `/api/laporan` (termasuk `/:id` dan `?status=...`) otomatis ditangani oleh Express.
 
-### Opsi A — Blueprint (Otomatis via `render.yaml`)
-1. Login ke [Render Dashboard](https://dashboard.render.com) → **New +** → **Blueprint**.
-2. Hubungkan repositori GitHub `LAWARGA`.
-3. Render akan membaca `render.yaml` (`rootDir: backend`, `buildCommand: npm install`, `startCommand: npm start`, `healthCheckPath: /health`).
-4. Isi environment variables yang diminta:
-   - `DATABASE_URL` → connection string Neon dari Langkah 2
-   - `CORS_ORIGIN` → isi sementara `http://localhost:5173` (nanti diperbarui setelah URL Vercel keluar)
-5. Klik **Apply**.
-
-### Opsi B — Web Service Manual
-1. **New +** → **Web Service** → pilih repo GitHub `LAWARGA`.
-2. Atur konfigurasi:
-   - **Root Directory:** `backend`
-   - **Runtime:** `Node`
-   - **Build Command:** `npm install`
-   - **Start Command:** `npm start`
-   - **Health Check Path:** `/health`
-   - **Instance Type:** `Free`
-3. Tambahkan **Environment Variables**:
+1. Buka [Vercel Dashboard](https://vercel.com/dashboard) → **Add New…** → **Project**.
+2. Import repositori GitHub **`just-hir/LAWARGA-KOMWEB-UAS`**.
+3. Atur konfigurasi project **Backend**:
+   - **Project Name:** `lawarga-api` *(bebas)*
+   - **Framework Preset:** `Other`
+   - **Root Directory:** `backend` *(wajib!)*
+   - **Build Command:** *(kosongkan)*
+   - **Output Directory:** *(kosongkan)*
+4. Tambahkan **Environment Variables**:
    - `NODE_ENV` = `production`
    - `DATABASE_SSL` = `true`
-   - `DATABASE_URL` = *(connection string Neon)*
-   - `CORS_ORIGIN` = `http://localhost:5173` *(update di Langkah 4)*
-4. Klik **Deploy Web Service**.
+   - `DATABASE_URL` = *(salin connection string `DATABASE_URL` Neon dari Neon Console → Connect atau `.env.local`)*
+   - `CORS_ORIGIN` = `http://localhost:5173` *(sementara; perbarui di Langkah 4 setelah URL frontend keluar)*
+5. Klik **Deploy**.
 
 ### Verifikasi Backend
-Setelah status **Live**, salin URL Render (contoh: `https://lawarga-api.onrender.com`), lalu buka di browser:
-- `https://lawarga-api.onrender.com/health` → harus mengembalikan `{"status":"ok"}`
-- `https://lawarga-api.onrender.com/api/laporan` → harus mengembalikan `{"data":[...]}`
-
-> **Catatan Free Tier Render:** Layanan gratis akan *sleep* setelah tidak aktif. Request pertama setelah *sleep* dapat membutuhkan waktu ±30–60 detik untuk bangun kembali.
+Setelah deployment **Ready**, salin URL produksi backend (contoh: `https://lawarga-api.vercel.app`), lalu buka di browser:
+- `https://lawarga-api.vercel.app/health` → harus mengembalikan `{"status":"ok"}`
+- `https://lawarga-api.vercel.app/api/laporan` → harus mengembalikan `{"data":[...]}` dengan data dari Neon
 
 ---
 
-## 4. Deploy Frontend ke Vercel & Sinkronkan CORS
+## 4. Deploy Frontend (`Vite 8`) ke Vercel & Sinkronkan CORS
 
-1. Login ke [Vercel Dashboard](https://vercel.com/dashboard) → **Add New…** → **Project**.
-2. Import repositori GitHub `LAWARGA`.
-3. Atur konfigurasi:
+1. Di [Vercel Dashboard](https://vercel.com/dashboard) → **Add New…** → **Project**.
+2. Import repositori GitHub **`just-hir/LAWARGA-KOMWEB-UAS`** lagi (sebagai project terpisah).
+3. Atur konfigurasi project **Frontend**:
+   - **Project Name:** `lawarga-web` *(bebas)*
    - **Framework Preset:** `Vite`
    - **Root Directory:** `frontend` *(wajib!)*
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
 4. Tambahkan **Environment Variable**:
-   - `VITE_API_URL` = `https://NAMA_APP_RENDER.onrender.com/api/laporan` *(tanpa slash di akhir)*
+   - `VITE_API_URL` = `https://NAMA_BACKEND.vercel.app/api/laporan` *(tanpa `/` di akhir)*
 5. Klik **Deploy**.
-6. Setelah selesai, salin URL produksi Vercel (contoh: `https://lawarga-app.vercel.app`).
-7. **Kembali ke Render Dashboard** → layanan `lawarga-api` → **Environment**:
-   - Ubah `CORS_ORIGIN` menjadi URL Vercel kamu, contoh:
-     `https://lawarga-app.vercel.app` *(tanpa `/` di akhir)*
+6. Setelah selesai, salin URL produksi frontend (contoh: `https://lawarga-web.vercel.app`).
+7. **Kembali ke project Backend di Vercel** → **Settings** → **Environment Variables**:
+   - Ubah `CORS_ORIGIN` menjadi URL frontend kamu (tanpa `/` di akhir):
+     `https://lawarga-web.vercel.app`
    - Jika ingin tetap mengizinkan dev lokal juga, pisahkan dengan koma:
-     `https://lawarga-app.vercel.app,http://localhost:5173`
-   - Klik **Save Changes** (Render akan otomatis redeploy).
+     `https://lawarga-web.vercel.app,http://localhost:5173`
+   - Simpan, lalu buka tab **Deployments** → klik menu `...` pada deployment terakhir → **Redeploy** agar env baru langsung aktif.
 
-> Jika suatu saat kamu mengubah `VITE_API_URL` di Vercel, lakukan **Redeploy** agar Vite menanamkan nilai baru ke hasil build `dist/`.
+> Jika suatu saat `VITE_API_URL` diubah di project Frontend, lakukan **Redeploy** agar Vite menanamkan URL baru ke hasil build `dist/`.
 
 ---
 
 ## 5. Checklist Verifikasi Akhir
 
-### Verifikasi Live di Browser (URL Vercel)
+### Verifikasi Live di Browser (URL Frontend Vercel)
 - [ ] Buka halaman **Beranda** (`/`) → statistik (`Total`, `Diproses`, `Selesai`) dan 3 **Laporan Terbaru** tampil dari Neon.
 - [ ] Buka halaman **Buat Laporan** (`/lapor.html`) → kirim laporan baru → muncul pesan sukses dan tautan ke Daftar Laporan.
 - [ ] Buka halaman **Daftar Laporan** (`/laporan.html`) → laporan baru tampil di daftar.
 - [ ] Uji **pencarian** (`#search-input`) dan **filter status** (`baru`, `diproses`, `selesai`).
 - [ ] Klik tombol **Ubah ke ...** → status berubah (`baru` → `diproses` → `selesai` → `baru`).
-- [ ] **Refresh halaman** (`F5`) → perubahan status dan laporan baru tetap tersimpan di database Neon.
-- [ ] Uji tombol **Hapus** → konfirmasi → laporan hilang dan tetap hilang setelah refresh.
+- [ ] **Refresh halaman** (`F5`) → laporan baru dan perubahan status tetap tersimpan di Neon.
+- [ ] Uji tombol **Hapus** → konfirmasi → laporan terhapus dan tetap hilang setelah refresh.
 - [ ] Buka DevTools (`F12` → Console & Network) → tidak ada error CORS dan tidak ada data yang disimpan ke `localStorage`.
 
 ### Pengingat Pengumpulan UAS (ZIP)
 - Saat membuat file **`2025071024_Fatih_Arsa_Bayanaka_UAS_INF207_Paket_A.zip`**, **JANGAN** masukkan:
-  - `backend/.env` (berisi kredensial rahasia lokal)
+  - `backend/.env` dan `.env.local`
   - `backend/node_modules/` dan `frontend/node_modules/`
   - `frontend/dist/`
 - Pastikan `backend/.env.example` dan `frontend/.env.example` **ikut** disertakan sebagai contoh konfigurasi aman.
