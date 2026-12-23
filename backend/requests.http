@@ -1,0 +1,49 @@
+@baseUrl = http://localhost:3000
+
+### 1. GET semua laporan (200)
+GET {{baseUrl}}/api/laporan
+
+### 2. GET filter status (200)
+GET {{baseUrl}}/api/laporan?status=baru
+
+### 3. POST valid (201)
+POST {{baseUrl}}/api/laporan
+Content-Type: application/json
+
+{
+  "judul": "Lampu koridor lantai 2 mati",
+  "lokasi": "Gedung B Lt. 2"
+}
+
+### 4. POST invalid - input kosong (400)
+POST {{baseUrl}}/api/laporan
+Content-Type: application/json
+
+{
+  "judul": "",
+  "lokasi": ""
+}
+
+### 5. PATCH valid (200)
+PATCH {{baseUrl}}/api/laporan/1
+Content-Type: application/json
+
+{
+  "status": "diproses"
+}
+
+### 6. PATCH status tidak valid (400)
+PATCH {{baseUrl}}/api/laporan/1
+Content-Type: application/json
+
+{
+  "status": "tidak-valid"
+}
+
+### 7. PATCH ID tidak ada (404)
+PATCH {{baseUrl}}/api/laporan/9999
+Content-Type: application/json
+
+{
+  "status": "selesai"
+}

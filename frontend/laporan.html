@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Daftar laporan kerusakan fasilitas dan masukan warga LAWARGA"
+    />
+    <title>LAWARGA | Daftar Laporan</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <span class="brand-dot" aria-hidden="true"></span>
+          LAWARGA
+        </a>
+        <nav aria-label="Navigasi utama">
+          <a href="/">Beranda</a>
+          <a href="/lapor.html">Buat Laporan</a>
+          <a href="/laporan.html" class="active">Daftar Laporan</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <div class="list-header">
+          <div>
+            <h1 class="page-title">Daftar Laporan Warga</h1>
+            <p class="page-desc">
+              Cari, filter status, atau perbarui tindak lanjut setiap laporan.
+            </p>
+          </div>
+          <a class="btn btn-primary" href="/lapor.html">+ Buat Laporan</a>
+        </div>
+
+        <div class="controls toolbar">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Cari judul atau lokasi..."
+            aria-label="Cari laporan"
+          />
+          <select id="filter-status" aria-label="Filter status">
+            <option value="">Semua Status</option>
+            <option value="baru">Baru</option>
+            <option value="diproses">Diproses</option>
+            <option value="selesai">Selesai</option>
+          </select>
+        </div>
+
+        <p id="list-feedback" class="feedback list-feedback" role="status" aria-live="polite"></p>
+        <div id="laporan-list" class="laporan-grid"></div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>&copy; 2026 LAWARGA &mdash; Proyek Komputasi Berbasis Web.</p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

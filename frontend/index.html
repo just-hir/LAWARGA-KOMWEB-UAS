@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="LAWARGA - Platform laporan kerusakan fasilitas dan masukan warga"
+    />
+    <title>LAWARGA | Beranda</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <span class="brand-dot" aria-hidden="true"></span>
+          LAWARGA
+        </a>
+        <nav aria-label="Navigasi utama">
+          <a href="/" class="active">Beranda</a>
+          <a href="/lapor.html">Buat Laporan</a>
+          <a href="/laporan.html">Daftar Laporan</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <p class="eyebrow">Laporan Warga Terpadu</p>
+            <h1>Lapor kerusakan fasilitas &amp; sampaikan masukan untuk kemajuan</h1>
+            <p class="hero-desc">
+              LAWARGA membantu warga melaporkan jalan rusak, lampu padam, saluran
+              tersumbat, atau menyampaikan saran perbaikan lingkungan secara cepat
+              dan transparan.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="/lapor.html">Buat Laporan</a>
+              <a class="btn btn-outline" href="/laporan.html">Lihat Laporan</a>
+            </div>
+          </div>
+
+          <div class="stats-card" aria-label="Ringkasan statistik laporan">
+            <h2>Ringkasan Laporan</h2>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <span id="stat-total" class="stat-number">0</span>
+                <span class="stat-label">Total</span>
+              </div>
+              <div class="stat-item">
+                <span id="stat-proses" class="stat-number">0</span>
+                <span class="stat-label">Diproses</span>
+              </div>
+              <div class="stat-item">
+                <span id="stat-selesai" class="stat-number">0</span>
+                <span class="stat-label">Selesai</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <h2 class="section-title">Layanan Utama</h2>
+          <div class="feature-grid">
+            <article class="card">
+              <h3>Lapor perbaikan</h3>
+              <p>
+                Sampaikan perbaikan fasilitas umum seperti jalan berlubang, lampu
+                jalan mati, atau drainase tersumbat lengkap dengan lokasinya.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Masukan Warga</h3>
+              <p>
+                Kirimkan ide, saran, dan aspirasi untuk meningkatkan kenyamanan,
+                kebersihan, serta keamanan lingkungan sekitar.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Pantau Status</h3>
+              <p>
+                Lihat perkembangan setiap laporan dari status
+                Baru, Diproses, hingga
+                Selesai.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt">
+        <div class="container">
+          <div class="list-header">
+            <h2 class="section-title">Laporan Terbaru</h2>
+            <a class="btn btn-outline" href="/laporan.html">Lihat Semua</a>
+          </div>
+          <div id="laporan-preview" class="laporan-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>&copy; 2026 LAWARGA &mdash; Proyek Komputasi Berbasis Web.</p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
